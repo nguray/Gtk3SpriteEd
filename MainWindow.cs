@@ -44,10 +44,14 @@ namespace Gtk3SpriteEd
             SetDefaultSize(760, 760);
 
 		    editarea1 = new EditArea ();            
-            //editarea1.OnEventTest += EditArea_OnEventTest;
-
             spritesbar1 = new SpritesBar();
             colorsbar1 = new ColorsBar();
+            colorsbar1.LoadPalette();
+
+            RColor col = colorsbar1.GetForegroundColor();
+            editarea1.SetForegroundColor(col);
+            col = colorsbar1.GetBackgroundColor();
+            editarea1.SetBackgroundColor(col);
 
             editarea1.SetSprite(spritesbar1.CurrentSprite());
             spritesbar1.SpriteChanged += editarea1.SetSprite;
@@ -125,6 +129,7 @@ namespace Gtk3SpriteEd
 
         private void Window_DeleteEvent(object sender, DeleteEventArgs a)
         {
+            colorsbar1.SavePalette();
             Application.Quit();
         }
         
@@ -277,6 +282,7 @@ namespace Gtk3SpriteEd
 			//		   action.Name, action.GetType ().FullName);
             //---------------------------------------------
             //Console.WriteLine(">>File Menu Quit");
+            colorsbar1.SavePalette();
             Application.Quit();
 		}
 

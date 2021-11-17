@@ -3,6 +3,8 @@ using Gdk;
 using Gtk;
 using Cairo;
 using System;
+using System.IO;
+using System.Text;
 
 namespace Gtk3SpriteEd
 {
@@ -207,7 +209,101 @@ namespace Gtk3SpriteEd
 
             return base.OnButtonReleaseEvent (evnt);
         }
-        
+
+        private static void WriteLine(FileStream fs, string value)
+        {
+            byte[] info = new UTF8Encoding(true).GetBytes(value);
+            fs.Write(info, 0, info.Length);
+        }
+
+        public void SavePalette()
+        {
+            string path = @"Palette.cfg";
+            //------------------------------------------------------
+            // Delete the file if it exists.
+            if (File.Exists(path))
+            {
+                File.Delete(path);
+            }
+
+            using (FileStream fs = File.Create(path))
+            {
+                String lin;
+                RColor  col;
+                //-- Store Foreground Color
+                lin = String.Format("{0},{1},{2},{3}\n",
+                                        foregroundColor.Red,
+                                        foregroundColor.Green,
+                                        foregroundColor.Blue,
+                                        foregroundColor.Alpha);
+                WriteLine(fs,lin);
+                lin = String.Format("{0},{1},{2},{3}\n",
+                                        backgroundColor.Red,
+                                        backgroundColor.Green,
+                                        backgroundColor.Blue,
+                                        backgroundColor.Alpha);
+                WriteLine(fs,lin);
+                for(int i=0;i<32;i++){
+                    col = palette[i];
+                    lin = String.Format("{0},{1},{2},{3}\n",col.Red,col.Green,col.Blue,col.Alpha);
+                    WriteLine(fs,lin);
+                }
+
+            }
+
+
+        }
+
+        private (byte r,byte g,byte b,byte a) GetRGBA(string line)
+        {
+            byte[] rgba = new byte[4]; 
+            char[] delimiterChars = { ' ', ',', '.', ':', '\t' };
+            string[] words = line.Split(delimiterChars);
+            int i =0;
+            foreach(string w in words){
+                rgba[i] = byte.Parse(w);
+                i++;
+                if (i>4) break;
+            }
+            return (rgba[0],rgba[1],rgba[2],rgba[3]);
+
+        } 
+
+        public void LoadPalette()
+        {
+            int    i=0,iLine = 0;
+            byte   r,g,b,a;
+            RColor color;
+            string path = @"Palette.cfg";
+            //------------------------------------------------------
+            
+            foreach (string line in System.IO.File.ReadLines(path))
+            {
+                if (iLine==0){
+                    ( foregroundColor.Red, foregroundColor.Green, foregroundColor.Blue, foregroundColor.Alpha) = GetRGBA(line);
+                }else if (iLine==1){
+                    ( backgroundColor.Red, backgroundColor.Green, backgroundColor.Blue, backgroundColor.Alpha) = GetRGBA(line);
+                }else{
+                    color = palette[i++];
+                    ( color.Red, color.Green, color.Blue, color.Alpha ) = GetRGBA(line);
+                    if (i>31) break;
+                }
+                iLine++;
+
+            }
+
+        }
+
+        public RColor GetForegroundColor()
+        {
+            return foregroundColor;
+        }
+
+        public RColor GetBackgroundColor()
+        {
+            return backgroundColor;
+        }
+
     }
 
 }
