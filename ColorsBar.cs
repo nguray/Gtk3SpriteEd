@@ -73,7 +73,6 @@ namespace Gtk3SpriteEd
             foregroundColor = new RColor(0, 0, 0, 255);
             backgroundColor = new RColor(0, 0, 0, 0);
 
-
         }
 
         protected override void OnGetPreferredHeight(out int minimum_height, out int natural_height)
