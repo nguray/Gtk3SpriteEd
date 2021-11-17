@@ -18,11 +18,6 @@ namespace Gtk3SpriteEd
 
         }
 
-        public void InitMode()
-        {
-            select_rect.Init();
-        }
-
         public void DrawRectangle(Pixbuf sprite, int x0, int y0, int x1, int y1, RColor col)
         {
 
@@ -120,56 +115,9 @@ namespace Gtk3SpriteEd
         
         }
 
-
-        public void FillRectangle(Pixbuf sprite, int x0, int y0, int x1, int y1, RColor col)
+        public override void InitTool()
         {
-
-            if (sprite==null) return;
-
-            if (x1<x0) {
-                (x1,x0) = (x0,x1);
-            };
-
-            if (y1<y0) {
-                (y1,y0) = (y0,y1);
-            };
-
-            if ((x0!=x1) || (y0!=y1)) {
-
-
-                int n_channels = sprite.NChannels;
-                int row_stride = sprite.Rowstride;
-                int width = sprite.Width;
-                int height = sprite.Height;
-
-                IntPtr pixs = sprite.Pixels;
-
-                unsafe{
-
-                    byte *desDeb = (byte *) pixs.ToPointer();
-
-                    for (int y=y0;y<=y1;y++){
-                        if ((y>=0)&&(y<height)){
-                            byte *desRow = desDeb + y*row_stride;
-                            for (int x=x0;x<=x1;x++){
-                                if ((x>=0)&&(x<width)){
-                                    byte *des = desRow + x*n_channels;
-                                    *des = col.Red;
-                                    des++;
-                                    *des = col.Green;
-                                    des++;
-                                    *des = col.Blue;
-                                    des++;
-                                    *des = col.Alpha;
-                                }
-                            }
-                        }
-                    
-                    }
-
-                }
-
-            }
+            select_rect.Init();
         }
 
         public override bool OnDrawn (Cairo.Context cr)
@@ -252,7 +200,7 @@ namespace Gtk3SpriteEd
             if ((evnt.State & Gdk.ModifierType.Button1Mask)!=0){
 
                 if (PtInSprite(px, py) ){
-                   System.Console.WriteLine("tmx={0} tmy={1} px={2} py={3}",tmx,tmy,px,py);
+                    //System.Console.WriteLine("tmx={0} tmy={1} px={2} py={3}",tmx,tmy,px,py);
     
                     if (select_rect.mode==0){
                         select_rect.SetCorner( 2, px, py);

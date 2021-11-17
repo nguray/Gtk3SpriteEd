@@ -18,6 +18,12 @@ namespace Gtk3SpriteEd
 
         }
 
+        public override void InitTool()
+        {
+            lastPixelX = -1;
+            lastPixelY = -1;
+        }
+
         public override bool OnDrawn (Cairo.Context cr)
         {
 
