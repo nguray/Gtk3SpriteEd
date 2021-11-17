@@ -272,7 +272,6 @@ namespace Gtk3SpriteEd
         public void LoadPalette()
         {
             int    i=0,iLine = 0;
-            byte   r,g,b,a;
             RColor color;
             string path = @"Palette.cfg";
             //------------------------------------------------------
