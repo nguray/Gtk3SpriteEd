@@ -9,21 +9,32 @@ namespace Gtk3SpriteEd
     class EditMode 
     {
 
+        public enum EditTool {
+            SELECT=0,
+            PENCIL,
+            RECTANGLE,
+            ELLIPSE,
+            FLOOD_FILL
+        }
+
+        public static EditTool      mode = EditTool.PENCIL;
+
         public static int           offSet = 0;
         public static int           nbPixelsWidth = 32;
         public static int           nbPixelsHeight = 32;
 
-        public static double       scale = 1.0;
-        public static double       origin_x = 0.0;
-        public static double       origin_y = 0.0;
+        public static double        scale = 1.0;
+        public static double        origin_x = 0.0;
+        public static double        origin_y = 0.0;
 
-        public static double       old_px=0, old_py=0;
+        public static double        old_px=0, old_py=0;
 
-        public static Gdk.Pixbuf   sprite=null;
-        public static Gdk.Pixbuf   sprite_bak=null;
+        public static Gdk.Pixbuf    sprite=null;
+        public static Gdk.Pixbuf    sprite_bak=null;
+        public static Gdk.Pixbuf    sprite_copy=null;
 
-        public static RColor       foregroundColor=null;
-        public static RColor       backgroundColor=null;
+        public static RColor        foregroundColor=null;
+        public static RColor        backgroundColor=null;
 
         public EditMode()
         {
@@ -179,6 +190,35 @@ namespace Gtk3SpriteEd
             }
         }
 
+        public void GetPixel(Pixbuf sprite,int ix,int iy,out byte r,out byte g,out byte b,out byte a)
+        {
+            r = 0;
+            g = 0;
+            b = 0;
+            a = 0; 
+            if ((sprite!=null)&&(ix>=0)&&(ix<sprite.Width)&&(iy>=0)&&(iy<sprite.Height)){
+
+                int n_channels = sprite.NChannels;
+                int row_stride = sprite.Rowstride;
+ 
+                IntPtr pixs = sprite.Pixels;
+
+                unsafe{
+                    
+                    byte *desDeb = (byte *) pixs.ToPointer();
+                    byte *des = desDeb + iy*row_stride + ix*n_channels;
+                    r = *des;
+                    des++;
+                    g = *des;
+                    des++;
+                    b = *des;
+                    des++;
+                    a = *des;
+                }
+
+            }
+        }
+
         public void Line(Pixbuf pixbuf, int x0, int y0, int x1, int y1, RColor col)
         /*----------------------------------------------------------------------------*\
             Description :
@@ -256,6 +296,66 @@ namespace Gtk3SpriteEd
 
         }
 
+        public void FillRectangle(Pixbuf sprite, 
+                                    int x0, int y0, int x1, int y1, byte r, byte g, byte b, byte a)
+        {
+
+            if (sprite==null) return;
+
+            if (x1<x0) {
+                (x1,x0) = (x0,x1);
+            };
+
+            if (y1<y0) {
+                (y1,y0) = (y0,y1);
+            };
+
+            if ((x0!=x1) || (y0!=y1)) {
+
+
+                int n_channels = sprite.NChannels;
+                int row_stride = sprite.Rowstride;
+                int width = sprite.Width;
+                int height = sprite.Height;
+
+                IntPtr pixs = sprite.Pixels;
+
+                unsafe{
+
+                    byte *desDeb = (byte *) pixs.ToPointer();
+
+                    for (int y=y0;y<=y1;y++){
+                        if ((y>=0)&&(y<height)){
+                            byte *desRow = desDeb + y*row_stride;
+                            for (int x=x0;x<=x1;x++){
+                                if ((x>=0)&&(x<width)){
+                                    byte *des = desRow + x*n_channels;
+                                    *des = r;
+                                    des++;
+                                    *des = g;
+                                    des++;
+                                    *des = b;
+                                    des++;
+                                    *des = a;
+                                }
+                            }
+                        }
+                    
+                    }
+
+                }
+
+            }
+        }
+
+        public void FillRectangle(Pixbuf sprite, int x0, int y0, int x1, int y1, RColor col)
+        {
+
+            if (sprite==null) return;
+            FillRectangle(sprite, x0, y0, x1, y1, col.Red, col.Green, col.Blue, col.Alpha);
+
+        }
+
         public bool PtInEditArea(double x, double y)
         {
             //----------------------------------------------------------
@@ -269,6 +369,11 @@ namespace Gtk3SpriteEd
         {
             //----------------------------------------------------------
             return (x >= 0) && (x < sprite.Width) && (y >= 0) && (y < sprite.Height);
+        }
+
+        public virtual void InitTool()
+        {
+            
         }
 
         public virtual bool OnDrawn (Cairo.Context cr)

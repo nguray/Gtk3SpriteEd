@@ -12,6 +12,7 @@ namespace Gtk3SpriteEd
         public event SpriteChangedEventHandler SpriteChanged;
 
         private Pixbuf[] tblSprites = new Pixbuf[8];
+        private string[] tblFileNames = new string[8]; 
         private int nbCells = 8;
         private int cellSize = 40;
         private int idSelect = 0;
@@ -118,6 +119,19 @@ namespace Gtk3SpriteEd
             return base.OnButtonReleaseEvent (evnt);
         }
 
+        public void NewCurrentSprite(int width,int height)
+        {
+            var newSprite = new Pixbuf(Colorspace.Rgb, true, 8 ,width, height);
+            if (newSprite!=null){
+                newSprite.Fill(0x00000000);
+                tblSprites[idSelect].Dispose();
+                tblSprites[idSelect] = newSprite;
+                tblFileNames[idSelect] = null;
+                SpriteChanged?.Invoke(newSprite);
+                QueueDraw();
+            }
+        }
+
         public Pixbuf CurrentSprite()
         {
             return tblSprites[idSelect];
@@ -126,6 +140,52 @@ namespace Gtk3SpriteEd
         public void RefreshDisplay(EventArgs args)
         {
             QueueDraw();
+        }
+
+        public void LoadCurrentSprite(string fileName)
+        {
+            var newSprite = new Gdk.Pixbuf (fileName);
+            if (newSprite!=null){
+                if (tblSprites[idSelect]!=null){
+                    tblSprites[idSelect].Dispose();
+                }
+                tblSprites[idSelect] = newSprite;
+                tblFileNames[idSelect] = new string(fileName);
+                SpriteChanged?.Invoke(newSprite);
+                QueueDraw();
+            }
+        }
+
+        public void SaveCurrentSprite()
+        {
+            var fileName = tblFileNames[idSelect];
+            if (fileName!=null){
+                var curSprite = tblSprites[idSelect];
+                if (curSprite!=null){
+                    curSprite.Save(tblFileNames[idSelect],"png");
+                }
+
+            }
+        }
+
+        public void SaveCurrentSprite(string fileName)
+        {
+            if (fileName!=null){
+                if (fileName.EndsWith(".png")==false){
+                    fileName += ".png";
+                }
+                tblFileNames[idSelect] = fileName;
+                var curSprite = tblSprites[idSelect];
+                if (curSprite!=null){
+                    curSprite.Save(tblFileNames[idSelect],"png");
+                }
+
+            }
+        }
+
+        public string GetCurrentFileName()
+        {
+            return tblFileNames[idSelect];
         }
 
     }

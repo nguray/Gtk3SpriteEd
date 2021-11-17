@@ -7,11 +7,18 @@ namespace Gtk3SpriteEd
 {
     class MainWindow : Window
     {
+        [UI] private MenuItem newItem = null;
+        [UI] private MenuItem openItem = null;
+        [UI] private MenuItem saveItem = null;
+        [UI] private MenuItem saveAsItem = null;
+        [UI] private MenuItem quitItem = null;
+        [UI] private MenuItem aboutItem = null;
 
         [UI] private MenuItem undoItem = null;
         [UI] private MenuItem copyItem = null;
         [UI] private MenuItem cutItem = null;
         [UI] private MenuItem pasteItem = null;
+
         [UI] private ToolButton CurrentTool = null;
         [UI] private ToolButton SelectTool = null;
         [UI] private ToolButton PencilTool = null;
@@ -58,10 +65,18 @@ namespace Gtk3SpriteEd
 
             DeleteEvent += Window_DeleteEvent;
 
+            newItem.Activated += onMenuNewItem;
+            openItem.Activated += onMenuOpenItem;
+            saveItem.Activated += onMenuSaveItem;
+            saveAsItem.Activated += onMenuSaveAsItem;
+            quitItem.Activated += onMenuQuitItem;
+
             undoItem.Activated += onMenuUndoItem;
-            pasteItem.Activated += onDoNothing;
-            copyItem.Activated += onDoNothing;
-            cutItem.Activated += onDoNothing;
+            pasteItem.Activated += onMenuPasteItem;
+            copyItem.Activated += onMenuCopyItem;
+            cutItem.Activated += onMenuCutItem;
+
+            aboutItem.Activated += onMenuAboutItem;
 
             // Tool Bar
             SelectTool.Clicked += onSelectMode;
@@ -112,23 +127,10 @@ namespace Gtk3SpriteEd
         {
             Application.Quit();
         }
-
+        
     	static void OnActivate (object obj, EventArgs args)
         {
 
-        }
-
-    	static void OnQuit (object obj, EventArgs args)
-		{
-			//Gtk.Action action = (Gtk.Action)obj;
-			//Console.WriteLine ("Action {0} (type={1}) activated",
-			//		   action.Name, action.GetType ().FullName);
-            Application.Quit();
-		}
-
-        static void onMenuUndoItem(object obj, EventArgs args)
-        {
-            Console.WriteLine(">>Edit Menu Undo");
         }
 
         void onSelectMode(object obj, EventArgs args)
@@ -169,6 +171,156 @@ namespace Gtk3SpriteEd
         void onDoNothing(object obj, EventArgs args)
         {
             Console.WriteLine(">>Do Nothing");
+        }
+
+        //-------------------------------------------------
+        //-- File Menu
+        //-------------------------------------------------
+        void onMenuNewItem(object obj, EventArgs args)
+        {
+            //---------------------------------------------
+            //Console.WriteLine(">>File Menu New");
+            var dlg = new Gtk.Dialog("New Sprite",this,DialogFlags.Modal|DialogFlags.DestroyWithParent);
+            dlg.AddButton("Cancel",Gtk.ResponseType.Cancel);
+            dlg.AddButton("Create",Gtk.ResponseType.Ok);
+
+            var hbox1 = new Gtk.Box(Orientation.Horizontal,2);
+            var width_entry = new Gtk.Entry();
+            width_entry.Text = "32";
+            width_entry.WidthChars = 6;
+            width_entry.Alignment = 0.5F;
+            var width_label = new Gtk.Label("Width : ");
+            hbox1.PackStart(width_label,true,true,4);
+            hbox1.PackStart(width_entry,false,true,4);
+
+            var hbox2 = new Gtk.Box(Orientation.Horizontal,2);
+            var height_entry = new Gtk.Entry();
+            height_entry.Text = "32";
+            height_entry.WidthChars = 6;
+            height_entry.Alignment = 0.5F;
+            var height_label = new Gtk.Label("Height : ");
+            hbox2.PackStart(height_label,true,true,4);
+            hbox2.PackStart(height_entry,false,true,4);
+
+            var vbox = dlg.ContentArea;
+            vbox.PackStart(hbox1,true,true,2);
+            vbox.PackStart(hbox2,true,true,2);
+            vbox.ShowAll();
+
+            if (dlg.Run()==(int)Gtk.ResponseType.Ok){
+                int w = int.Parse(width_entry.Text);
+                int h = int.Parse(height_entry.Text);
+                spritesbar1.NewCurrentSprite(w,h);
+                dlg.Destroy();
+            }else{
+                dlg.Destroy();
+            }
+
+        }
+
+        void onMenuOpenItem(object obj, EventArgs args)
+        {
+            //---------------------------------------------
+            var chooser = new Gtk.FileChooserDialog("Open PNG File",this,Gtk.FileChooserAction.Open);
+            chooser.DefaultResponse = Gtk.ResponseType.Ok;
+            chooser.AddButton("Cancel",Gtk.ResponseType.Cancel);
+            chooser.AddButton("Open",Gtk.ResponseType.Ok);
+            var filter = new Gtk.FileFilter();
+            filter.Name = "PNG Files";
+            filter.AddPattern("*.png");
+            chooser.AddFilter(filter);
+            if (chooser.Run()==(int) Gtk.ResponseType.Ok){
+                var fileName = chooser.Filename;
+                spritesbar1.LoadCurrentSprite(fileName);
+                chooser.Destroy();
+            }else{
+                chooser.Destroy();
+            }
+
+        }
+
+        void onMenuSaveItem(object obj, EventArgs args)
+        {
+            //---------------------------------------------
+            if (spritesbar1.GetCurrentFileName()!=null){
+                spritesbar1.SaveCurrentSprite();
+            }else{
+                onMenuSaveAsItem( obj, args);
+            }
+        }
+
+        void onMenuSaveAsItem(object obj, EventArgs args)
+        {
+            //---------------------------------------------
+            var chooser = new Gtk.FileChooserDialog("Save PNG File",this,Gtk.FileChooserAction.Save);
+            chooser.DefaultResponse = Gtk.ResponseType.Ok;
+            chooser.AddButton("Cancel",Gtk.ResponseType.Cancel);
+            chooser.AddButton("Save",Gtk.ResponseType.Ok);
+            var filter = new Gtk.FileFilter();
+            filter.Name = "PNG Files";
+            filter.AddPattern("*.png");
+            chooser.AddFilter(filter);
+            if (chooser.Run()==(int) Gtk.ResponseType.Ok){
+                var fileName = chooser.Filename;
+                spritesbar1.SaveCurrentSprite(fileName);
+                chooser.Destroy();
+            }else{
+                chooser.Destroy();
+            }
+
+        }
+
+    	void onMenuQuitItem (object obj, EventArgs args)
+		{
+			//Gtk.Action action = (Gtk.Action)obj;
+			//Console.WriteLine ("Action {0} (type={1}) activated",
+			//		   action.Name, action.GetType ().FullName);
+            //---------------------------------------------
+            //Console.WriteLine(">>File Menu Quit");
+            Application.Quit();
+		}
+
+        //-------------------------------------------------
+        //-- About Menu
+        //-------------------------------------------------
+     	void onMenuAboutItem (object obj, EventArgs args)
+		{
+            var aboutDlg = new Gtk.AboutDialog();
+            aboutDlg.ProgramName = "SpriteEditor";
+            aboutDlg.TransientFor = this;
+            aboutDlg.Version = "0.9";
+            aboutDlg.Copyright = "c) Raymond NGUYEN THANH";
+            aboutDlg.Comments = "Small Sprite Editor";
+            aboutDlg.LogoIconName = "FloodFillIcon";
+            aboutDlg.Run();
+            aboutDlg.Destroy();
+		}
+
+        //-------------------------------------------------
+        //-- Edit Menu
+        //-------------------------------------------------
+        void onMenuUndoItem(object obj, EventArgs args)
+        {
+            Console.WriteLine(">>Edit Menu Undo");
+            editarea1.DoUndoEdit();
+        }
+
+        void onMenuCopyItem(object obj, EventArgs args)
+        {
+            Console.WriteLine(">>Edit Menu Copy");
+            editarea1.DoCopyEdit();
+        }
+ 
+        void onMenuPasteItem(object obj, EventArgs args)
+        {
+            Console.WriteLine(">>Edit Menu Paste");
+            editarea1.DoPasteEdit();
+        }
+
+        void onMenuCutItem(object obj, EventArgs args)
+        {
+            Console.WriteLine(">>Edit Menu Cut");
+            editarea1.DoCutEdit();
         }
 
     }

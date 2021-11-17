@@ -134,6 +134,11 @@ namespace Gtk3SpriteEd
             }
             curEditMode.OnDrawn(cr);
 
+            if (EditMode.sprite_copy!=null){
+                Gdk.CairoHelper.SetSourcePixbuf(cr, EditMode.sprite_copy, EditMode.nbPixelsWidth*EditMode.offSet+10, 70);
+                cr.Paint();
+            }
+
             //Gdk.Pixbuf sprite_bak =  new Gdk.Pixbuf(surface.Data, Gdk.Colorspace.Rgb, true, 8 ,32, 32, surface.Stride);
             //Gdk.CairoHelper.SetSourcePixbuf(cr, sprite_bak, nbPixelsWidth*offSet+10, 64);
             //cr.Paint();
@@ -258,27 +263,42 @@ namespace Gtk3SpriteEd
         public void SetSelectMode()
         {
             curEditMode = selectMode;
+            EditMode.mode = EditMode.EditTool.SELECT;
+            selectMode.InitTool();
+            QueueDraw();
         }
 
         public void SetPencilMode()
         {
             curEditMode = pencilMode;
+            EditMode.mode = EditMode.EditTool.PENCIL;
+            pencilMode.InitTool();
+            QueueDraw();
         }
 
         public void SetRectangleMode()
         {
             curEditMode = rectangleMode;
+            EditMode.mode = EditMode.EditTool.RECTANGLE;
+            rectangleMode.InitTool();
+            QueueDraw();
         }
 
         public void SetEllipseMode()
         {
             curEditMode = ellipseMode;
+            EditMode.mode = EditMode.EditTool.ELLIPSE;
+            ellipseMode.InitTool();
+            QueueDraw();
         }
 
         public void SetFillMode()
         {
             curEditMode = fillMode;
-        }
+            EditMode.mode = EditMode.EditTool.FLOOD_FILL;
+            fillMode.InitTool();
+            QueueDraw();
+       }
 
         public void SetSprite(Pixbuf newsprite)
         {
@@ -286,6 +306,74 @@ namespace Gtk3SpriteEd
             EditMode.sprite_bak = EditMode.sprite.Copy();
             EditMode.nbPixelsWidth = newsprite.Width;
             EditMode.nbPixelsHeight = newsprite.Height;
+            QueueDraw();
+        }
+
+        public void DoCopyEdit()
+        {
+            if (EditMode.mode==EditMode.EditTool.SELECT){
+                if (selectMode.select_rect.IsEmpty()==false){
+                    if (EditMode.sprite_copy!=null){
+                        EditMode.sprite_copy.Dispose();
+                    }
+                    EditMode.sprite_copy = new Pixbuf(Colorspace.Rgb,true,8,
+                                                        selectMode.select_rect.Width(),selectMode.select_rect.Height());
+                    EditMode.sprite.CopyArea(selectMode.select_rect.left,selectMode.select_rect.top,
+                                        selectMode.select_rect.Width(),selectMode.select_rect.Height(),
+                                        EditMode.sprite_copy,0,0);
+                    selectMode.InitTool();
+                    QueueDraw();
+                }
+            }
+        }
+
+        public void DoPasteEdit()
+        {
+            SetSelectMode();
+            selectMode.BackupSprite();
+            if (EditMode.sprite_copy!=null){
+                var w = EditMode.sprite_copy.Width;
+                var h = EditMode.sprite_copy.Height;
+                selectMode.select_rect.left  = 0;
+                selectMode.select_rect.top   = 0;
+                selectMode.select_rect.right = w-1;
+                selectMode.select_rect.bottom = h-1;
+
+                EditMode.sprite_copy.CopyArea(0,0,w,h,EditMode.sprite,0,0);
+                selectMode.select_rect.mode = 2;
+                QueueDraw();
+            }
+
+        }
+
+        public void DoCutEdit()
+        {
+            if (EditMode.mode==EditMode.EditTool.SELECT){
+                if (EditMode.sprite_copy!=null){
+                    EditMode.sprite_copy.Dispose();
+                }
+                EditMode.sprite_copy = new Pixbuf(Colorspace.Rgb,true,8,
+                                                    selectMode.select_rect.Width(),selectMode.select_rect.Height());
+                EditMode.sprite.CopyArea(selectMode.select_rect.left,selectMode.select_rect.top,
+                                    selectMode.select_rect.Width(),selectMode.select_rect.Height(),
+                                    EditMode.sprite_copy,0,0);
+                selectMode.FillRectangle(EditMode.sprite,
+                                selectMode.select_rect.left,selectMode.select_rect.top,
+                                selectMode.select_rect.right,selectMode.select_rect.bottom,EditMode.backgroundColor);
+                selectMode.InitTool();
+                QueueDraw();
+            }
+            
+        }
+
+        public void DoUndoEdit()
+        {
+            selectMode.InitTool();
+            pencilMode.InitTool();
+            rectangleMode.InitTool();
+            ellipseMode.InitTool();
+            fillMode.InitTool();
+            curEditMode.RestoreSprite();
             QueueDraw();
         }
 

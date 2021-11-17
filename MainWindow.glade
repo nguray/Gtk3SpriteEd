@@ -44,11 +44,10 @@
                     <property name="visible">True</property>
                     <property name="can-focus">False</property>
                     <child>
-                      <object class="GtkImageMenuItem" id="New">
+                      <object class="GtkImageMenuItem" id="newItem">
                         <property name="label">gtk-new</property>
                         <property name="visible">True</property>
                         <property name="can-focus">False</property>
-                        <property name="action-name">actions.new</property>
                         <property name="use-underline">True</property>
                         <property name="use-stock">True</property>
                         <property name="always-show-image">True</property>
@@ -61,11 +60,10 @@
                       </object>
                     </child>
                     <child>
-                      <object class="GtkImageMenuItem" id="Open">
+                      <object class="GtkImageMenuItem" id="openItem">
                         <property name="label">gtk-open</property>
                         <property name="visible">True</property>
                         <property name="can-focus">False</property>
-                        <property name="action-name">actions.open</property>
                         <property name="use-underline">True</property>
                         <property name="use-stock">True</property>
                         <property name="always-show-image">True</property>
@@ -78,22 +76,20 @@
                       </object>
                     </child>
                     <child>
-                      <object class="GtkImageMenuItem" id="Save">
+                      <object class="GtkImageMenuItem" id="saveItem">
                         <property name="label">gtk-save</property>
                         <property name="visible">True</property>
                         <property name="can-focus">False</property>
-                        <property name="action-name">actions.save</property>
                         <property name="use-underline">True</property>
                         <property name="use-stock">True</property>
                         <property name="always-show-image">True</property>
                       </object>
                     </child>
                     <child>
-                      <object class="GtkImageMenuItem" id="Save As...">
+                      <object class="GtkImageMenuItem" id="saveAsItem">
                         <property name="label">gtk-save-as</property>
                         <property name="visible">True</property>
                         <property name="can-focus">False</property>
-                        <property name="action-name">actions.saveas</property>
                         <property name="use-underline">True</property>
                         <property name="use-stock">True</property>
                         <property name="always-show-image">True</property>
@@ -106,11 +102,10 @@
                       </object>
                     </child>
                     <child>
-                      <object class="GtkImageMenuItem" id="Quit">
+                      <object class="GtkImageMenuItem" id="quitItem">
                         <property name="label">gtk-quit</property>
                         <property name="visible">True</property>
                         <property name="can-focus">False</property>
-                        <property name="action-name">actions.quit</property>
                         <property name="use-underline">True</property>
                         <property name="use-stock">True</property>
                         <property name="always-show-image">True</property>
@@ -261,11 +256,10 @@
                     <property name="visible">True</property>
                     <property name="can-focus">False</property>
                     <child>
-                      <object class="GtkImageMenuItem" id="about">
+                      <object class="GtkImageMenuItem" id="aboutItem">
                         <property name="label">gtk-about</property>
                         <property name="visible">True</property>
                         <property name="can-focus">False</property>
-                        <property name="action-name">actions.about</property>
                         <property name="use-underline">True</property>
                         <property name="use-stock">True</property>
                         <property name="always-show-image">True</property>
