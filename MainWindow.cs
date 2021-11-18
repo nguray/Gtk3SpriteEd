@@ -69,16 +69,42 @@ namespace Gtk3SpriteEd
 
             DeleteEvent += Window_DeleteEvent;
 
+            AccelGroup agr = new AccelGroup();
+            AddAccelGroup(agr);
+
             newItem.Activated += onMenuNewItem;
+            newItem.AddAccelerator("activate", agr, new AccelKey(
+            Gdk.Key.n, Gdk.ModifierType.ControlMask, AccelFlags.Visible));
+
             openItem.Activated += onMenuOpenItem;
+            openItem.AddAccelerator("activate", agr, new AccelKey(
+            Gdk.Key.o, Gdk.ModifierType.ControlMask, AccelFlags.Visible));
+
             saveItem.Activated += onMenuSaveItem;
+            saveItem.AddAccelerator("activate", agr, new AccelKey(
+            Gdk.Key.s, Gdk.ModifierType.ControlMask, AccelFlags.Visible));
+
             saveAsItem.Activated += onMenuSaveAsItem;
+            saveAsItem.AddAccelerator("activate", agr, new AccelKey(
+            Gdk.Key.s, Gdk.ModifierType.ControlMask|Gdk.ModifierType.ShiftMask, AccelFlags.Visible));
+
             quitItem.Activated += onMenuQuitItem;
 
             undoItem.Activated += onMenuUndoItem;
+            undoItem.AddAccelerator("activate", agr, new AccelKey(
+            Gdk.Key.z, Gdk.ModifierType.ControlMask, AccelFlags.Visible));
+
             pasteItem.Activated += onMenuPasteItem;
+            pasteItem.AddAccelerator("activate", agr, new AccelKey(
+            Gdk.Key.v, Gdk.ModifierType.ControlMask, AccelFlags.Visible));
+
             copyItem.Activated += onMenuCopyItem;
+            copyItem.AddAccelerator("activate", agr, new AccelKey(
+            Gdk.Key.c, Gdk.ModifierType.ControlMask, AccelFlags.Visible));
+
             cutItem.Activated += onMenuCutItem;
+            cutItem.AddAccelerator("activate", agr, new AccelKey(
+            Gdk.Key.x, Gdk.ModifierType.ControlMask, AccelFlags.Visible));
 
             aboutItem.Activated += onMenuAboutItem;
 
@@ -113,13 +139,25 @@ namespace Gtk3SpriteEd
 
         private void OnDragDataReceived(object sender, DragDataReceivedArgs e)
         {
-            byte[] data = e.SelectionData.Data;
-            Int64 value = BitConverter.ToInt64(data, 0);
-            if (value != 0)
-            {
-                //GCHandle handle = (GCHandle)new IntPtr(value);
-                //DragDropData = (ISerializable)handle.Target;
+            bool has_url = false;
+            var targets = e.Context.ListTargets();
+            foreach (Gdk.Atom target in targets) {
+                if (target.Name == "text/uri-list") {
+                    has_url = true;
+                    break;
+                }
             }
+            if (has_url){
+                var uri_list = e.SelectionData.Uris;
+                if (uri_list.Length>0){
+                    var path = new Uri(uri_list[0]).LocalPath;
+                    if (path.EndsWith(".png")||path.EndsWith(".PNG")){
+                        spritesbar1.LoadCurrentSprite(path);
+                    }
+                }
+
+            }
+    
         }
 
         private void EditArea_OnEventTest(object sender, EventArgs a)
@@ -320,6 +358,7 @@ namespace Gtk3SpriteEd
         void onMenuPasteItem(object obj, EventArgs args)
         {
             Console.WriteLine(">>Edit Menu Paste");
+            CurrentTool.IconName = "SelectBoxIcon";
             editarea1.DoPasteEdit();
         }
 
