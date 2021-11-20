@@ -356,6 +356,79 @@ namespace Gtk3SpriteEd
 
         }
 
+        public void FlipHorizontaly()
+        {
+
+            if ((EditMode.sprite==null)||(EditMode.sprite_bak==null)) return;
+
+            var n_channels = EditMode.sprite.NChannels;
+            var width = EditMode.sprite.Width;
+            var height = EditMode.sprite.Height;
+            var row_stride = EditMode.sprite.Rowstride;
+
+            IntPtr srcpixs = EditMode.sprite_bak.Pixels; 
+            IntPtr despixs = EditMode.sprite.Pixels;
+
+            unsafe{
+
+                byte *srcDeb = (byte *) srcpixs.ToPointer();
+                byte *desDeb = (byte *) despixs.ToPointer();
+                
+                var w = width - 1;
+
+                for (int y=0;y<height;y++){
+                    int yOffset = y * row_stride;
+                    for (int x=0;x<width;x++){
+                        var pSrc = srcDeb + yOffset + x *n_channels;
+                        var pDes =  desDeb + yOffset + (w - x) * n_channels;
+                        *pDes++ = *pSrc++;
+                        *pDes++ = *pSrc++;
+                        *pDes++ = *pSrc++;
+                        *pDes = *pSrc;
+                    }
+                }
+
+            } 
+
+        } 
+
+        public void FlipVerticaly()
+        {
+            
+            if ((EditMode.sprite==null)||(EditMode.sprite_bak==null)) return;
+            
+            var n_channels = EditMode.sprite.NChannels;
+            var width = EditMode.sprite.Width;
+            var height = EditMode.sprite.Height;
+            var row_stride = EditMode.sprite.Rowstride;
+
+            IntPtr srcpixs = EditMode.sprite_bak.Pixels; 
+            IntPtr despixs = EditMode.sprite.Pixels;
+
+            unsafe{
+
+                byte *srcDeb = (byte *) srcpixs.ToPointer();
+                byte *desDeb = (byte *) despixs.ToPointer();
+                
+                var h = height - 1;
+
+                for (int y=0;y<height;y++){
+                    int ySrcOffset = y * row_stride;
+                    int yDesOffset = (h-y) * row_stride;
+                    for (int x=0;x<width;x++){
+                        var pSrc = srcDeb + ySrcOffset + x *n_channels;
+                        var pDes = desDeb + yDesOffset + x * n_channels;
+                        *pDes++ = *pSrc++;
+                        *pDes++ = *pSrc++;
+                        *pDes++ = *pSrc++;
+                        *pDes = *pSrc;
+                     }
+                }
+
+            } 
+
+        } 
+
         public bool PtInEditArea(double x, double y)
         {
             //----------------------------------------------------------

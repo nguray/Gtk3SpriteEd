@@ -7,6 +7,7 @@ namespace Gtk3SpriteEd
 {
     class MainWindow : Window
     {
+
         [UI] private MenuItem newItem = null;
         [UI] private MenuItem openItem = null;
         [UI] private MenuItem saveItem = null;
@@ -18,6 +19,10 @@ namespace Gtk3SpriteEd
         [UI] private MenuItem copyItem = null;
         [UI] private MenuItem cutItem = null;
         [UI] private MenuItem pasteItem = null;
+        
+        [UI] private MenuItem FlipHorizontaly = null;
+        [UI] private MenuItem FlipVerticaly = null;
+        
 
         [UI] private ToolButton CurrentTool = null;
         [UI] private ToolButton SelectTool = null;
@@ -57,6 +62,7 @@ namespace Gtk3SpriteEd
             spritesbar1.SpriteChanged += editarea1.SetSprite;
 
             editarea1.EditChanged += spritesbar1.RefreshDisplay;
+            editarea1.PickColor += OnPickColor;
 
             var hbox = new Gtk.Box(Orientation.Horizontal,2);
             hbox.PackStart(editarea1,true,true,4);
@@ -106,6 +112,9 @@ namespace Gtk3SpriteEd
             cutItem.AddAccelerator("activate", agr, new AccelKey(
             Gdk.Key.x, Gdk.ModifierType.ControlMask, AccelFlags.Visible));
 
+            FlipHorizontaly.Activated += onMenuFlipHorizontaly;
+            FlipVerticaly.Activated += onMenuFlipVerticaly;
+
             aboutItem.Activated += onMenuAboutItem;
 
             // Tool Bar
@@ -134,6 +143,7 @@ namespace Gtk3SpriteEd
             colorsbar1.ForeColorChanged += editarea1.SetForegroundColor;
             colorsbar1.BackColorChanged += editarea1.SetBackgroundColor;
             colorsbar1.ColorsChanged += editarea1.SetColors;
+            colorsbar1.RequestChooseColor += OnChooseColorDialog;
 
         }
 
@@ -160,10 +170,46 @@ namespace Gtk3SpriteEd
     
         }
 
-        private void EditArea_OnEventTest(object sender, EventArgs a)
+        void OnPickColor(byte r, byte g, byte b, byte a)
         {
-            Console.WriteLine(">>EditArea OnEventTest");
+            //---------------------------------------------------------
+            colorsbar1.SetForegroundColor( r, g, b, a);
         }
+
+        void OnChooseColorDialog(int idColor)
+        {
+            //---------------------------------------------------------
+		    using (ColorSelectionDialog colorSelectionDialog = new ColorSelectionDialog ("Choose color")) {
+				colorSelectionDialog.TransientFor = this;
+                RColor rcol = colorsbar1.GetColor(idColor);
+                Gdk.RGBA rgba;
+                rgba.Red = rcol.Red/255.0;
+                rgba.Green = rcol.Green/255.0;
+                rgba.Blue = rcol.Blue/255.0;
+                rgba.Alpha = rcol.Alpha/255.0;
+                var colSelection = colorSelectionDialog.ColorSelection;
+                colSelection.HasOpacityControl = true;
+                colSelection.SetPreviousRgba(rgba);
+                colSelection.CurrentRgba = rgba;
+				colSelection.HasPalette = true;
+            
+				if (colorSelectionDialog.Run () == (int) ResponseType.Ok) {
+                    rcol.Red = (byte) (colSelection.CurrentRgba.Red*255.0);
+                    rcol.Green = (byte) (colSelection.CurrentRgba.Green*255.0);
+                    rcol.Blue = (byte) (colSelection.CurrentRgba.Blue*255.0);
+                    rcol.Alpha = (byte) (colSelection.CurrentRgba.Alpha*255.0);
+				}
+
+				colorSelectionDialog.Hide ();
+			
+            }
+
+        }
+
+        // private void EditArea_OnEventTest(object sender, EventArgs a)
+        // {
+        //     Console.WriteLine(">>EditArea OnEventTest");
+        // }
 
         private void Window_DeleteEvent(object sender, DeleteEventArgs a)
         {
@@ -366,6 +412,18 @@ namespace Gtk3SpriteEd
         {
             Console.WriteLine(">>Edit Menu Cut");
             editarea1.DoCutEdit();
+        }
+
+        void onMenuFlipHorizontaly(object obj, EventArgs args)
+        {
+            Console.WriteLine(">>Edit Menu FlipHorizontaly");
+            editarea1.DoFlipHorizontaly();
+        }
+
+        void onMenuFlipVerticaly(object obj, EventArgs args)
+        {
+            Console.WriteLine(">>Edit Menu FlipVerticaly");
+            editarea1.DoFlipVerticaly();
         }
 
     }

@@ -196,7 +196,6 @@
                         <property name="label">Flip Horizontaly</property>
                         <property name="visible">True</property>
                         <property name="can-focus">False</property>
-                        <property name="action-name">actions.flip_horizontaly</property>
                         <property name="image">Test00</property>
                         <property name="use-stock">False</property>
                         <property name="always-show-image">True</property>
@@ -207,7 +206,6 @@
                         <property name="label">Flip Verticaly</property>
                         <property name="visible">True</property>
                         <property name="can-focus">False</property>
-                        <property name="action-name">actions.flip_verticaly</property>
                         <property name="image">image2</property>
                         <property name="use-stock">False</property>
                         <property name="always-show-image">True</property>

@@ -12,6 +12,10 @@ namespace Gtk3SpriteEd
         public delegate void EditChangedEventHandler(EventArgs args);
         public event EditChangedEventHandler EditChanged;
 
+        public delegate void PickColorEventHandler(byte r, byte g, byte b, byte a);
+        public event PickColorEventHandler PickColor;
+
+
         double mouse_press_x = 0.0;
         double mouse_press_y = 0.0;
 
@@ -99,7 +103,6 @@ namespace Gtk3SpriteEd
 
             if (EditMode.sprite!=null){
                 Gdk.CairoHelper.SetSourcePixbuf(cr, EditMode.sprite, EditMode.nbPixelsWidth*EditMode.offSet+10, 1);
-                //cr.SetSourceSurface(surface,nbPixelsWidth*offSet+10, 1);
                 cr.Paint();
 
                 byte r,g,b,a;
@@ -132,6 +135,7 @@ namespace Gtk3SpriteEd
                     }
                 }
             }
+            
             curEditMode.OnDrawn(cr);
 
             if (EditMode.sprite_copy!=null){
@@ -164,9 +168,22 @@ namespace Gtk3SpriteEd
 
         protected override bool OnButtonPressEvent(EventButton evnt)
         {
-            //var mx = evnt.X;
-            //var my = evnt.Y;
-            if (evnt.Button==2){
+            var tmx = evnt.X - EditMode.origin_x;
+            var tmy = evnt.Y - EditMode.origin_y;
+
+            if ((evnt.Button==1) && ((evnt.State & Gdk.ModifierType.ShiftMask)!=0)){
+                System.Console.WriteLine("Pick Color");
+                (var px,var py) = curEditMode.MouseToPixel( tmx, tmy);
+                if (curEditMode.PtInEditArea(tmx, tmy)){
+                    byte r,g,b,a;
+                    curEditMode.GetPixel(EditMode.sprite, px, py, out r,out g, out b, out a);
+                    EditMode.foregroundColor.Red   = r;
+                    EditMode.foregroundColor.Green = g;
+                    EditMode.foregroundColor.Blue  = b;
+                    EditMode.foregroundColor.Alpha = a;
+                    PickColor?.Invoke(r, g, b, a);
+                }
+            }else if (evnt.Button==2){
                 mouse_press_x = evnt.X;
                 mouse_press_y = evnt.Y;
                 start_origin_x = EditMode.origin_x;
@@ -374,6 +391,20 @@ namespace Gtk3SpriteEd
             ellipseMode.InitTool();
             fillMode.InitTool();
             curEditMode.RestoreSprite();
+            QueueDraw();
+        }
+
+        public void DoFlipHorizontaly()
+        {
+            selectMode.BackupSprite();
+            curEditMode.FlipHorizontaly();
+            QueueDraw();
+        }
+
+        public void DoFlipVerticaly()
+        {
+            selectMode.BackupSprite();
+            curEditMode.FlipVerticaly();
             QueueDraw();
         }
 

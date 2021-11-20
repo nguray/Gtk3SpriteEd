@@ -17,6 +17,10 @@ namespace Gtk3SpriteEd
         public delegate void BackColorChangedEventHandler(RColor color);
         public event BackColorChangedEventHandler BackColorChanged;
 
+        public delegate void RequestChooseColorEventHandler(int idColor);
+        public event RequestChooseColorEventHandler RequestChooseColor;
+
+
         public delegate void ColorsChangedEventHandler(RColor foreColor,RColor backColor);
         public event ColorsChangedEventHandler ColorsChanged;
 
@@ -160,7 +164,11 @@ namespace Gtk3SpriteEd
 
                 }else if  (evnt.Type==Gdk.EventType.DoubleButtonPress){
                     //
-
+                    var idCol = MouseToIndexCol(mx, my);
+                    if (idCol!=-1){
+                        RequestChooseColor?.Invoke(idCol);
+                        QueueDraw();
+                    }
                 }else{
                     if (mx < 2*cellSize){
                         // Swap Fore et Back color
@@ -297,9 +305,39 @@ namespace Gtk3SpriteEd
             return foregroundColor;
         }
 
+        public void SetForegroundColor(byte Red, byte Green, byte Blue, byte Alpha)
+        {
+            foregroundColor.Red = Red;
+            foregroundColor.Green = Green;
+            foregroundColor.Blue = Blue;
+            foregroundColor.Alpha = Alpha;
+            QueueDraw();    
+        }
+
         public RColor GetBackgroundColor()
         {
             return backgroundColor;
+        }
+
+        public RColor GetColor(int idColor)
+        {
+            if ((idColor>=0)&&(idColor<32)){
+                return palette[idColor];
+            }else{
+                return null;
+            }
+        }
+
+        public void SetRGBA(int idColor,byte r,byte g,byte b,byte a)
+        {
+            if ((idColor>=0)&&(idColor<32)){
+                var color = palette[idColor];
+                color.Red = r;
+                color.Green = g;
+                color.Blue = b;
+                color.Alpha = a;
+                QueueDraw();
+            }
         }
 
     }
