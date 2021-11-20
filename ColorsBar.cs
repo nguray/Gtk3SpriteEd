@@ -282,20 +282,27 @@ namespace Gtk3SpriteEd
             RColor color;
             string path = @"Palette.cfg";
             //------------------------------------------------------
-            
-            foreach (string line in System.IO.File.ReadLines(path))
+            try
             {
-                if (iLine==0){
-                    ( foregroundColor.Red, foregroundColor.Green, foregroundColor.Blue, foregroundColor.Alpha) = GetRGBA(line);
-                }else if (iLine==1){
-                    ( backgroundColor.Red, backgroundColor.Green, backgroundColor.Blue, backgroundColor.Alpha) = GetRGBA(line);
-                }else{
-                    color = palette[i++];
-                    ( color.Red, color.Green, color.Blue, color.Alpha ) = GetRGBA(line);
-                    if (i>31) break;
-                }
-                iLine++;
+                
+                foreach (string line in System.IO.File.ReadLines(path))
+                {
+                    if (iLine==0){
+                        ( foregroundColor.Red, foregroundColor.Green, foregroundColor.Blue, foregroundColor.Alpha) = GetRGBA(line);
+                    }else if (iLine==1){
+                        ( backgroundColor.Red, backgroundColor.Green, backgroundColor.Blue, backgroundColor.Alpha) = GetRGBA(line);
+                    }else{
+                        color = palette[i++];
+                        ( color.Red, color.Green, color.Blue, color.Alpha ) = GetRGBA(line);
+                        if (i>31) break;
+                    }
+                    iLine++;
 
+                }
+            }
+            catch (FileNotFoundException uAEx)
+            {
+                Console.WriteLine(uAEx.Message);
             }
 
         }
