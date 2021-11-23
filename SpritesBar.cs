@@ -25,7 +25,7 @@ namespace Gtk3SpriteEd
 
             for (int i=0;i<8;i++){
                 tblSprites[i] = new Pixbuf(Colorspace.Rgb, true, 8 ,32, 32);
-                tblSprites[i].Fill(0xFFFFF0FF);
+                tblSprites[i].Fill(0x00000000);
             }
 
         }
@@ -187,6 +187,17 @@ namespace Gtk3SpriteEd
         {
             return tblFileNames[idSelect];
         }
+
+        public void OnSpriteTransform(Pixbuf newSprite)
+        {
+            if (tblSprites[idSelect]!=null){
+                tblSprites[idSelect].Dispose();
+            }
+            tblSprites[idSelect] = newSprite;
+            QueueDraw();
+        }
+
+
 
     }
     

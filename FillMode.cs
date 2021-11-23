@@ -301,6 +301,7 @@ namespace Gtk3SpriteEd
             if (evnt.Button==1){
                 if (PtInSprite(px, py)){
                     BackupSprite();
+                    EditMode.undo_mode = EditMode.UndoMode.FILL;
                     FloodFill(EditMode.sprite, px, py, EditMode.foregroundColor);
                     return true;
                 }

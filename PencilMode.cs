@@ -43,6 +43,7 @@ namespace Gtk3SpriteEd
                     old_px = px;
                     old_py = py;
                     BackupSprite();
+                    EditMode.undo_mode = EditMode.UndoMode.PENCIL;
                     //System.Console.WriteLine("x={0} y={1}", px, py);
                     if ((evnt.State & Gdk.ModifierType.ControlMask)!=0){
                         Line( sprite, lastPixelX, lastPixelY, px, py, foregroundColor);

@@ -72,7 +72,7 @@ namespace Gtk3SpriteEd
             palette[i++] = new RColor(0, 0, 0, 0);
             palette[i++] = new RColor(0, 0, 0, 0);
             palette[i++] = new RColor(0, 0, 0, 0);
-            palette[i] = new RColor(0, 0, 0, 255);
+            palette[i]   = new RColor(0, 0, 0, 255);
 
             foregroundColor = new RColor(0, 0, 0, 255);
             backgroundColor = new RColor(0, 0, 0, 0);
@@ -104,10 +104,12 @@ namespace Gtk3SpriteEd
                 cr.LineTo(x+1, y+csize-1);
                 cr.Rectangle(x+1, y+1, csize-2, csize-2);
                 cr.Stroke();
+
             }else{
                 cr.SetSourceRGBA(r/255.0, g/255.0, b/255.0, a/255.0);
                 cr.Rectangle(x+1, y+1, csize-2, csize-2);
                 cr.Fill();
+                
             }
 
         }
@@ -161,6 +163,15 @@ namespace Gtk3SpriteEd
             if (evnt.Button==1){
                 if ((evnt.State & Gdk.ModifierType.ShiftMask)!=0){
                     //
+                    var idCol = MouseToIndexCol(mx, my);
+                    if (idCol!=-1){
+                        var selCol = palette[idCol];
+                        selCol.Red = foregroundColor.Red;
+                        selCol.Green = foregroundColor.Green;
+                        selCol.Blue  = foregroundColor.Blue;
+                        selCol.Alpha = foregroundColor.Alpha;
+                        QueueDraw();
+                    }
 
                 }else if  (evnt.Type==Gdk.EventType.DoubleButtonPress){
                     //

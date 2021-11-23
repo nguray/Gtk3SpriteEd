@@ -219,6 +219,7 @@ namespace Gtk3SpriteEd
                if (PtInEditArea(tmx, tmy)){
                     if (select_rect.mode==0){
                         BackupSprite();
+                        EditMode.undo_mode = EditMode.UndoMode.ELLIPSE;
                         select_rect.SetCorner(0,px,py);
                         select_rect.SetCorner(2,px,py);
                         return true;

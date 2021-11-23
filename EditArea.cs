@@ -15,6 +15,8 @@ namespace Gtk3SpriteEd
         public delegate void PickColorEventHandler(byte r, byte g, byte b, byte a);
         public event PickColorEventHandler PickColor;
 
+        public delegate void SpriteTranformEventHandler(Pixbuf newSprite);
+        public event SpriteTranformEventHandler SpriteTransForm;
 
         double mouse_press_x = 0.0;
         double mouse_press_y = 0.0;
@@ -28,6 +30,9 @@ namespace Gtk3SpriteEd
         private RectangleMode   rectangleMode;    
         private EllipseMode     ellipseMode;    
         private FillMode        fillMode;    
+
+        private static Gdk.Atom _atom = Gdk.Atom.Intern("CLIPBOARD", false);
+        private Gtk.Clipboard _clipBoard = Gtk.Clipboard.Get(_atom);
 
         public EditArea() : base()
         {
@@ -338,27 +343,48 @@ namespace Gtk3SpriteEd
                     EditMode.sprite.CopyArea(selectMode.select_rect.left,selectMode.select_rect.top,
                                         selectMode.select_rect.Width(),selectMode.select_rect.Height(),
                                         EditMode.sprite_copy,0,0);
+
+                    _clipBoard.Image = EditMode.sprite_copy;
+
+
                     selectMode.InitTool();
                     QueueDraw();
                 }
             }
         }
 
+        public void OnRequestImage(Clipboard  clipboard,Pixbuf image)
+        {
+            System.Console.WriteLine("Request Image");
+            //-- Free Previous copy
+            if (EditMode.sprite_copy!=null){
+                EditMode.sprite_copy.Dispose();
+            }
+            //-- Create new from clipboard image
+            EditMode.sprite_copy = image.Copy();
+            //-- Setup select rectangle
+            var w = EditMode.sprite_copy.Width;
+            var h = EditMode.sprite_copy.Height;
+            selectMode.select_rect.left  = 0;
+            selectMode.select_rect.top   = 0;
+            selectMode.select_rect.right = w-1;
+            selectMode.select_rect.bottom = h-1;
+            //-- Copy clipboard image to current sprite
+            EditMode.sprite_copy.CopyArea(0,0,w,h,EditMode.sprite,0,0);
+            //-- Setup selectMode
+            selectMode.select_rect.mode = 2;
+            QueueDraw();
+
+        }
+
         public void DoPasteEdit()
         {
             SetSelectMode();
             selectMode.BackupSprite();
-            if (EditMode.sprite_copy!=null){
-                var w = EditMode.sprite_copy.Width;
-                var h = EditMode.sprite_copy.Height;
-                selectMode.select_rect.left  = 0;
-                selectMode.select_rect.top   = 0;
-                selectMode.select_rect.right = w-1;
-                selectMode.select_rect.bottom = h-1;
 
-                EditMode.sprite_copy.CopyArea(0,0,w,h,EditMode.sprite,0,0);
-                selectMode.select_rect.mode = 2;
-                QueueDraw();
+            if (_clipBoard.WaitIsImageAvailable()){
+                _clipBoard.RequestImage(OnRequestImage);
+
             }
 
         }
@@ -366,14 +392,19 @@ namespace Gtk3SpriteEd
         public void DoCutEdit()
         {
             if (EditMode.mode==EditMode.EditTool.SELECT){
+                //-- Free Previous copy
                 if (EditMode.sprite_copy!=null){
                     EditMode.sprite_copy.Dispose();
                 }
+                //-- Create new Pixbuf to store select zone 
                 EditMode.sprite_copy = new Pixbuf(Colorspace.Rgb,true,8,
                                                     selectMode.select_rect.Width(),selectMode.select_rect.Height());
                 EditMode.sprite.CopyArea(selectMode.select_rect.left,selectMode.select_rect.top,
                                     selectMode.select_rect.Width(),selectMode.select_rect.Height(),
                                     EditMode.sprite_copy,0,0);
+                //-- Send to Clipboard
+                _clipBoard.Image = EditMode.sprite_copy;
+                //-- Clear background with backgroundColor
                 selectMode.FillRectangle(EditMode.sprite,
                                 selectMode.select_rect.left,selectMode.select_rect.top,
                                 selectMode.select_rect.right,selectMode.select_rect.bottom,EditMode.backgroundColor);
@@ -390,13 +421,35 @@ namespace Gtk3SpriteEd
             rectangleMode.InitTool();
             ellipseMode.InitTool();
             fillMode.InitTool();
-            curEditMode.RestoreSprite();
+
+            switch (EditMode.undo_mode){
+                case EditMode.UndoMode.PENCIL:
+                case EditMode.UndoMode.RECTANGLE:
+                case EditMode.UndoMode.ELLIPSE:
+                case EditMode.UndoMode.FILL:
+                case EditMode.UndoMode.FLIP_HORIZONTALY:
+                case EditMode.UndoMode.FLIP_VERTICALY:
+                    curEditMode.RestoreSprite();
+                    break;
+                case EditMode.UndoMode.SWING_LEFT:
+                    curEditMode.Swing90Right();
+                    break;
+                case EditMode.UndoMode.SWING_RIGHT:
+                    EditMode.undo_mode = EditMode.UndoMode.SWING_LEFT;
+                    curEditMode.Swing90Left();
+                    break;
+                default:
+                    break;
+
+            }
+
             QueueDraw();
         }
 
         public void DoFlipHorizontaly()
         {
             selectMode.BackupSprite();
+            EditMode.undo_mode = EditMode.UndoMode.FLIP_HORIZONTALY;
             curEditMode.FlipHorizontaly();
             QueueDraw();
         }
@@ -404,7 +457,22 @@ namespace Gtk3SpriteEd
         public void DoFlipVerticaly()
         {
             selectMode.BackupSprite();
+            EditMode.undo_mode = EditMode.UndoMode.FLIP_VERTICALY;
             curEditMode.FlipVerticaly();
+            QueueDraw();
+        }
+
+        public void DoSwing90Left()
+        {
+            curEditMode.Swing90Left();
+            SpriteTransForm?.Invoke(EditMode.sprite);
+            QueueDraw();
+        }
+
+        public void DoSwing90Right()
+        {
+            curEditMode.Swing90Right();
+            SpriteTransForm?.Invoke(EditMode.sprite);
             QueueDraw();
         }
 

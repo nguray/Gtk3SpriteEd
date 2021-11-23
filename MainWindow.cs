@@ -22,7 +22,8 @@ namespace Gtk3SpriteEd
         
         [UI] private MenuItem FlipHorizontaly = null;
         [UI] private MenuItem FlipVerticaly = null;
-        
+        [UI] private MenuItem SwingLeft = null;
+        [UI] private MenuItem SwingRight = null;
 
         [UI] private ToolButton CurrentTool = null;
         [UI] private ToolButton SelectTool = null;
@@ -42,6 +43,9 @@ namespace Gtk3SpriteEd
         {
 
             //Gtk.IconTheme.Default.AddResourcePath("res");
+            //Gdk.Pixbuf image1 = Gdk.Pixbuf.LoadFromResource("Gtk3SpriteEd.res.FlipHorizontaly.png");
+            //Gtk.IconTheme.Default.AddResourcePath("res");
+
             Gtk.IconTheme.Default.AppendSearchPath("res");
 
             builder.Autoconnect(this);
@@ -63,6 +67,7 @@ namespace Gtk3SpriteEd
 
             editarea1.EditChanged += spritesbar1.RefreshDisplay;
             editarea1.PickColor += OnPickColor;
+            editarea1.SpriteTransForm += spritesbar1.OnSpriteTransform;
 
             var hbox = new Gtk.Box(Orientation.Horizontal,2);
             hbox.PackStart(editarea1,true,true,4);
@@ -114,6 +119,8 @@ namespace Gtk3SpriteEd
 
             FlipHorizontaly.Activated += onMenuFlipHorizontaly;
             FlipVerticaly.Activated += onMenuFlipVerticaly;
+            SwingLeft.Activated += onMenuSwing90Left;
+            SwingRight.Activated += onMenuSwing90Right;
 
             aboutItem.Activated += onMenuAboutItem;
 
@@ -142,7 +149,7 @@ namespace Gtk3SpriteEd
             //--
             colorsbar1.ForeColorChanged += editarea1.SetForegroundColor;
             colorsbar1.BackColorChanged += editarea1.SetBackgroundColor;
-            colorsbar1.ColorsChanged += editarea1.SetColors;
+            colorsbar1.ColorsChanged    += editarea1.SetColors;
             colorsbar1.RequestChooseColor += OnChooseColorDialog;
 
         }
@@ -157,6 +164,7 @@ namespace Gtk3SpriteEd
                     break;
                 }
             }
+
             if (has_url){
                 var uri_list = e.SelectionData.Uris;
                 if (uri_list.Length>0){
@@ -165,7 +173,6 @@ namespace Gtk3SpriteEd
                         spritesbar1.LoadCurrentSprite(path);
                     }
                 }
-
             }
     
         }
@@ -179,37 +186,55 @@ namespace Gtk3SpriteEd
         void OnChooseColorDialog(int idColor)
         {
             //---------------------------------------------------------
-		    using (ColorSelectionDialog colorSelectionDialog = new ColorSelectionDialog ("Choose color")) {
-				colorSelectionDialog.TransientFor = this;
+            using (ColorChooserDialog colorChooser  =new ColorChooserDialog("Choose Color",this))
+            {
                 RColor rcol = colorsbar1.GetColor(idColor);
                 Gdk.RGBA rgba;
                 rgba.Red = rcol.Red/255.0;
                 rgba.Green = rcol.Green/255.0;
                 rgba.Blue = rcol.Blue/255.0;
                 rgba.Alpha = rcol.Alpha/255.0;
-                var colSelection = colorSelectionDialog.ColorSelection;
-                colSelection.HasOpacityControl = true;
-                colSelection.SetPreviousRgba(rgba);
-                colSelection.CurrentRgba = rgba;
-				colSelection.HasPalette = true;
-            
-				if (colorSelectionDialog.Run () == (int) ResponseType.Ok) {
-                    rcol.Red = (byte) (colSelection.CurrentRgba.Red*255.0);
-                    rcol.Green = (byte) (colSelection.CurrentRgba.Green*255.0);
-                    rcol.Blue = (byte) (colSelection.CurrentRgba.Blue*255.0);
-                    rcol.Alpha = (byte) (colSelection.CurrentRgba.Alpha*255.0);
-				}
+                colorChooser.Rgba = rgba;
+                colorChooser.UseAlpha = true;
+                //colorChooser.ShowEditor = true;
 
-				colorSelectionDialog.Hide ();
-			
+                if (colorChooser.Run()==(int) ResponseType.Ok){
+                    rgba = colorChooser.Rgba;
+                    rcol.Red = (byte) (rgba.Red*255.0);
+                    rcol.Green = (byte) (rgba.Green*255.0);
+                    rcol.Blue = (byte) (rgba.Blue*255.0);
+                    rcol.Alpha = (byte) (rgba.Alpha*255.0);
+                }
+                colorChooser.Hide();
             }
 
-        }
+		    // using (ColorSelectionDialog colorSelectionDialog = new ColorSelectionDialog ("Choose color")) {
 
-        // private void EditArea_OnEventTest(object sender, EventArgs a)
-        // {
-        //     Console.WriteLine(">>EditArea OnEventTest");
-        // }
+			// 	colorSelectionDialog.TransientFor = this;
+            //     RColor rcol = colorsbar1.GetColor(idColor);
+            //     Gdk.RGBA rgba;
+            //     rgba.Red = rcol.Red/255.0;
+            //     rgba.Green = rcol.Green/255.0;
+            //     rgba.Blue = rcol.Blue/255.0;
+            //     rgba.Alpha = rcol.Alpha/255.0;
+            //     var colSelection = colorSelectionDialog.ColorSelection;
+            //     colSelection.HasOpacityControl = true;
+            //     colSelection.SetPreviousRgba(rgba);
+            //     colSelection.CurrentRgba = rgba;
+			// 	colSelection.HasPalette = true;
+
+			// 	if (colorSelectionDialog.Run () == (int) ResponseType.Ok) {
+            //         rcol.Red = (byte) (colSelection.CurrentRgba.Red*255.0);
+            //         rcol.Green = (byte) (colSelection.CurrentRgba.Green*255.0);
+            //         rcol.Blue = (byte) (colSelection.CurrentRgba.Blue*255.0);
+            //         rcol.Alpha = (byte) (colSelection.CurrentRgba.Alpha*255.0);
+			// 	}
+
+			// 	colorSelectionDialog.Hide ();
+			
+            // }
+
+        }
 
         private void Window_DeleteEvent(object sender, DeleteEventArgs a)
         {
@@ -424,6 +449,18 @@ namespace Gtk3SpriteEd
         {
             Console.WriteLine(">>Edit Menu FlipVerticaly");
             editarea1.DoFlipVerticaly();
+        }
+
+        void onMenuSwing90Left(object obj, EventArgs args)
+        {
+            Console.WriteLine(">>Edit Menu Swing90Left");
+            editarea1.DoSwing90Left();
+        }
+
+        void onMenuSwing90Right(object obj, EventArgs args)
+        {
+            Console.WriteLine(">>Edit Menu Swing90Right");
+            editarea1.DoSwing90Right();
         }
 
     }

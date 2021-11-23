@@ -17,7 +17,20 @@ namespace Gtk3SpriteEd
             FLOOD_FILL
         }
 
-        public static EditTool      mode = EditTool.PENCIL;
+        public enum  UndoMode {
+            NONE=0,
+            PENCIL,
+            RECTANGLE,
+            ELLIPSE,
+            FILL,
+            FLIP_HORIZONTALY,
+            FLIP_VERTICALY,
+            SWING_RIGHT,
+            SWING_LEFT
+        }
+
+        public static EditTool      mode      = EditTool.PENCIL;
+        public static UndoMode      undo_mode = UndoMode.NONE;
 
         public static int           offSet = 0;
         public static int           nbPixelsWidth = 32;
@@ -427,7 +440,122 @@ namespace Gtk3SpriteEd
 
             } 
 
-        } 
+        }
+
+        public void Swing90Left()
+        {
+            //----------------------------------------------------------
+
+            int w = EditMode.sprite.Width;
+            int h = EditMode.sprite.Height;
+            if (w!=h){
+                var dmax = (h>w?h:w);
+                if (EditMode.sprite_bak!=null) EditMode.sprite_bak.Dispose();
+                EditMode.sprite_bak = new Pixbuf(Colorspace.Rgb, true, 8 , dmax, dmax);
+            }else{
+                if (EditMode.sprite_bak==null){
+                    EditMode.sprite_bak = new Pixbuf(Colorspace.Rgb, true, 8 , w, h);
+                }
+            }
+            if (EditMode.sprite_bak!=null){
+                EditMode.sprite.CopyArea(0,0,w,h,EditMode.sprite_bak,0,0);
+                EditMode.undo_mode = EditMode.UndoMode.SWING_LEFT;
+            }
+
+            Pixbuf spriteDes = new Pixbuf(Colorspace.Rgb, true, 8 , h, w);
+
+            var rowStrideDes = spriteDes.Rowstride;
+            IntPtr pixsDes = spriteDes.Pixels;
+            var nChannelsDes = spriteDes.NChannels;
+
+            var rowStrideSrc = EditMode.sprite.Rowstride;
+            IntPtr pixsSrc   = EditMode.sprite.Pixels;
+            var nChannelsSrc = EditMode.sprite.NChannels;
+
+            unsafe
+            {
+
+                byte *desDeb = (byte *) pixsDes.ToPointer();
+                byte *srcDeb = (byte *) pixsSrc.ToPointer();
+
+                int    offSetH = w - 1;
+                for (int x=0;x<w;x++){
+                    for(int y=0;y<h;y++){
+                        var pSrc = srcDeb + x * nChannelsSrc + y * rowStrideSrc ;
+                        var pDes = desDeb + y * nChannelsDes  + (offSetH-x) * rowStrideDes ;
+                        *pDes++ = *pSrc++;
+                        *pDes++ = *pSrc++;
+                        *pDes++ = *pSrc++;
+                        *pDes = *pSrc;
+                    }
+
+                }
+
+            }
+
+            EditMode.nbPixelsWidth = h;
+            EditMode.nbPixelsHeight = w;
+
+            EditMode.sprite = spriteDes;
+
+        }
+
+        public void Swing90Right()
+        {
+            //----------------------------------------------------------
+            int w = EditMode.sprite.Width;
+            int h = EditMode.sprite.Height;
+            if (w!=h){
+                var dmax = (h>w?h:w);
+                if (EditMode.sprite_bak!=null) EditMode.sprite_bak.Dispose();
+                EditMode.sprite_bak = new Pixbuf(Colorspace.Rgb, true, 8 , dmax, dmax);
+            }else{
+                if (EditMode.sprite_bak==null){
+                    EditMode.sprite_bak = new Pixbuf(Colorspace.Rgb, true, 8 , w, h);
+                }
+            }
+            if (EditMode.sprite_bak!=null){
+                EditMode.sprite.CopyArea(0,0,w,h,EditMode.sprite_bak,0,0);
+                EditMode.undo_mode = EditMode.UndoMode.SWING_RIGHT;
+            }
+
+            Pixbuf spriteDes = new Pixbuf(Colorspace.Rgb, true, 8 , h, w);
+
+            var rowStrideDes = spriteDes.Rowstride;
+            IntPtr pixsDes = spriteDes.Pixels;
+            var nChannelsDes = spriteDes.NChannels;
+
+            var rowStrideSrc = EditMode.sprite.Rowstride;
+            IntPtr pixsSrc   = EditMode.sprite.Pixels;
+            var nChannelsSrc = EditMode.sprite.NChannels;
+
+            unsafe
+            {
+
+                byte *desDeb = (byte *) pixsDes.ToPointer();
+                byte *srcDeb = (byte *) pixsSrc.ToPointer();
+
+                int    offSetW = h - 1;
+                for (int x=0;x<w;x++){
+                    for(int y=0;y<h;y++){
+                        var pSrc = srcDeb + x * nChannelsSrc + y * rowStrideSrc;
+                        var pDes = desDeb + (offSetW - y) * nChannelsDes  + x * rowStrideDes;
+                        *pDes++ = *pSrc++;
+                        *pDes++ = *pSrc++;
+                        *pDes++ = *pSrc++;
+                        *pDes = *pSrc;
+                    }
+
+                }
+
+            }
+
+            EditMode.nbPixelsWidth = h;
+            EditMode.nbPixelsHeight = w;
+
+            EditMode.sprite = spriteDes;
+
+        }
 
         public bool PtInEditArea(double x, double y)
         {
