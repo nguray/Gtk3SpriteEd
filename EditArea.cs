@@ -370,7 +370,9 @@ namespace Gtk3SpriteEd
             selectMode.select_rect.right = w-1;
             selectMode.select_rect.bottom = h-1;
             //-- Copy clipboard image to current sprite
-            EditMode.sprite_copy.CopyArea(0,0,w,h,EditMode.sprite,0,0);
+            //EditMode.sprite_copy.CopyArea(0,0,w,h,EditMode.sprite,0,0);
+            selectMode.BlitPixbuf(EditMode.sprite_copy, 0, 0, w, h, EditMode.sprite, 0, 0);
+
             //-- Setup selectMode
             selectMode.select_rect.mode = 2;
             QueueDraw();

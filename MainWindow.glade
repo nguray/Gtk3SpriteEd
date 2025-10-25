@@ -222,7 +222,6 @@
                         <property name="label">Swing 90° Left</property>
                         <property name="visible">True</property>
                         <property name="can-focus">False</property>
-                        <property name="action-name">actions.swing_left</property>
                         <property name="image">image3</property>
                         <property name="use-stock">False</property>
                         <property name="always-show-image">True</property>
@@ -233,7 +232,6 @@
                         <property name="label">Swing 90° Right</property>
                         <property name="visible">True</property>
                         <property name="can-focus">False</property>
-                        <property name="action-name">actions.swing_right</property>
                         <property name="image">image1</property>
                         <property name="use-stock">False</property>
                         <property name="always-show-image">True</property>
@@ -380,7 +378,6 @@
               <object class="GtkToolButton" id="PlayTool">
                 <property name="visible">True</property>
                 <property name="can-focus">False</property>
-                <property name="action-name">actions.playmode</property>
                 <property name="label" translatable="yes">Play Tool</property>
                 <property name="use-underline">True</property>
                 <property name="icon-name">PlayToolIcon</property>

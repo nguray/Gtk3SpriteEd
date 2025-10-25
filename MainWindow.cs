@@ -31,6 +31,8 @@ namespace Gtk3SpriteEd
         [UI] private ToolButton RectangleTool = null;
         [UI] private ToolButton EllipseTool = null;
         [UI] private ToolButton FloodFillTool = null;
+        [UI] private ToolButton PlayTool = null;
+
         [UI] private Box vbox = null;
         
         private EditArea editarea1 = null;
@@ -50,7 +52,7 @@ namespace Gtk3SpriteEd
 
             builder.Autoconnect(this);
 
-            SetDefaultSize(760, 760);
+            SetDefaultSize(760, 800);
 
 		    editarea1 = new EditArea ();            
             spritesbar1 = new SpritesBar();
@@ -130,6 +132,8 @@ namespace Gtk3SpriteEd
             RectangleTool.Clicked += onRectangleMode;
             EllipseTool.Clicked += onEllipseMode;
             FloodFillTool.Clicked += onFillMode;
+            PlayTool.Clicked += onPlayToolClicked;
+
 
 		    // Enable Drop on MainWindow
             TargetEntry[] VtvD = new TargetEntry[]{
@@ -244,6 +248,20 @@ namespace Gtk3SpriteEd
         
     	static void OnActivate (object obj, EventArgs args)
         {
+
+        }
+
+        void onPlayToolClicked(object obj, EventArgs args)
+        {
+            if (PlayTool.IconName == "PlayToolIcon"){
+                PlayTool.IconName = "PauseToolIcon";
+                spritesbar1.PlaySequence();
+
+            }else{
+                PlayTool.IconName = "PlayToolIcon";
+                spritesbar1.PlaySequence();
+
+            }
 
         }
 

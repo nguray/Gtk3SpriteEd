@@ -232,6 +232,69 @@ namespace Gtk3SpriteEd
             }
         }
 
+        public void BlitPixbuf(Pixbuf srcPixbuf,int srcX,int srcY,int width,int height,
+                                Pixbuf desPixbuf,int desX,int desY)
+        {
+            //------------------------------------------------------
+            if ((srcPixbuf!=null)&&(desPixbuf!=null)){
+                
+                int desNChannels = desPixbuf.NChannels;
+                int desRowStride = desPixbuf.Rowstride;
+                int srcNChannels = srcPixbuf.NChannels;
+                int srcRowStride = srcPixbuf.Rowstride;
+
+                IntPtr desPixs = desPixbuf.Pixels;
+                IntPtr srcPixs = srcPixbuf.Pixels;
+
+                int desW = desPixbuf.Width;
+                int desH = desPixbuf.Height;
+
+                unsafe{
+
+                    byte *desDeb = (byte *) desPixs.ToPointer();
+                    byte *srcDeb = (byte *) srcPixs.ToPointer();
+
+                    int yd = desY;
+                    int xd;
+                    for(int y=srcY;y<(srcY+height);y++){
+                        if (yd>=0){
+                            if (yd<desH){
+                                xd = desX;
+                                byte *srcYDeb = srcDeb + y*srcRowStride;
+                                byte *desYDeb = desDeb + yd*desRowStride;
+                                for(int x=srcX;x<(srcX+width);x++){
+                                    if (xd>=0){
+                                        if (xd<desW){
+                                            byte *src = srcYDeb + x*srcNChannels;
+                                            byte *des = desYDeb + xd*desNChannels;
+                                            byte a = *(src+3);
+                                            if (a!=0){
+                                                *des++ = *src++;
+                                                *des++ = *src++;
+                                                *des++ = *src;
+                                                *des = a;
+                                            }
+                                        }else{
+                                            break;
+                                        }
+                                    }
+                                    xd++;
+                                }     
+                            }else{
+                                break;
+                            }
+                        }
+                        //--
+                        yd++;
+                    }
+
+                }
+
+            }
+
+        }
+
+
         public void Line(Pixbuf pixbuf, int x0, int y0, int x1, int y1, RColor col)
         /*----------------------------------------------------------------------------*\
             Description :

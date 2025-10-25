@@ -16,6 +16,8 @@ namespace Gtk3SpriteEd
         private int nbCells = 8;
         private int cellSize = 40;
         private int idSelect = 0;
+        private uint IdTimeout = 0;
+        private int IdSequence = -1;
 
         public SpritesBar() : base()
         {
@@ -93,6 +95,39 @@ namespace Gtk3SpriteEd
                     cr.Paint();
                 }
             }
+
+            //--
+            if (IdSequence>=0){
+                var sprite = tblSprites[IdSequence];
+                if ( sprite != null){
+                    int left, right;
+                    left = 0;
+                    right = cellSize;
+                    x = (left + right) / 2 - (sprite.Width / 2);
+                    y = nbCells * cellSize + cellSize / 2 - (sprite.Height / 2);
+                    Gdk.CairoHelper.SetSourcePixbuf(cr, tblSprites[IdSequence], x, y);
+                    cr.Paint();
+                    //-- Draw sequence mark
+                    xLeft = (Allocation.Width - cellSize)/2 + 2;
+                    yTop = IdSequence * cellSize + 2 + 2;
+                    yBottom = yTop + cellSize - 4;
+                    xRight = xLeft + cellSize - 4;
+                    cr.SetSourceRGBA(0.0, 0.0, 0.9, 1.0);
+                    int xCenter = (xLeft + xRight)/2;
+                    int yCenter = (yTop+yBottom)/2;
+                    cr.MoveTo(xCenter-4, yTop);
+                    cr.LineTo(xCenter+4, yTop);
+                    cr.MoveTo(xCenter-4, yBottom);
+                    cr.LineTo(xCenter+4, yBottom);
+                    cr.MoveTo(xLeft, yCenter-4);
+                    cr.LineTo(xLeft, yCenter+4);
+                    cr.MoveTo(xRight, yCenter-4);
+                    cr.LineTo(xRight, yCenter+4);
+                    cr.Stroke();
+
+                }
+            }
+
 
             return base.OnDrawn (cr);
         }
@@ -196,6 +231,29 @@ namespace Gtk3SpriteEd
             tblSprites[idSelect] = newSprite;
             QueueDraw();
         }
+
+        public bool NextSpriteTimeOut()
+        {
+            IdSequence++;
+            if (IdSequence>=nbCells){
+                IdSequence = 0;
+            }
+            QueueDraw();
+            return true;
+        }
+
+        public void PlaySequence(){
+            if (IdTimeout==0){
+                IdSequence = 0;
+                IdTimeout = GLib.Timeout.Add(900,new TimeoutHandler(NextSpriteTimeOut));
+            }else{
+                GLib.Timeout.Remove(IdTimeout);
+                IdTimeout = 0;
+                IdSequence = -1;
+                QueueDraw();
+            }
+        }
+
 
 
 

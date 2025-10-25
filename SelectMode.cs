@@ -173,9 +173,12 @@ namespace Gtk3SpriteEd
                             select_rect.SetCorner(2, rect.right, rect.bottom);
                             
                             RestoreSprite();
-                            EditMode.sprite_copy.CopyArea( 0, 0, 
-                                                            select_rect.Width(), select_rect.Height(),
-                                                            EditMode.sprite, select_rect.left, select_rect.top);
+                            //EditMode.sprite_copy.CopyArea( 0, 0, 
+                            //                                select_rect.Width(), select_rect.Height(),
+                            //                                EditMode.sprite, select_rect.left, select_rect.top);
+                            BlitPixbuf(EditMode.sprite_copy, 0, 0, select_rect.Width(), select_rect.Height(),
+                                                         EditMode.sprite, select_rect.left, select_rect.top);
+
                         }
                     }
 
