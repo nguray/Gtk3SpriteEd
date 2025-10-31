@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "Z7xAbNoCrZk=",
+  "dgSpecHash": "rc//zMD9hWk=",
   "success": true,
-  "projectFilePath": "D:\\VcSharp\\Gtk3SpriteEd\\Gtk3SpriteEd.csproj",
+  "projectFilePath": "D:\\CSharp\\Gtk3SpriteEd\\Gtk3SpriteEd.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\raymo\\.nuget\\packages\\atksharp\\3.24.24.95\\atksharp.3.24.24.95.nupkg.sha512",
     "C:\\Users\\raymo\\.nuget\\packages\\cairosharp\\3.24.24.95\\cairosharp.3.24.24.95.nupkg.sha512",

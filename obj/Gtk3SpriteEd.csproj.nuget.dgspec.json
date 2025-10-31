@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "D:\\VcSharp\\Gtk3SpriteEd\\Gtk3SpriteEd.csproj": {}
+    "D:\\CSharp\\Gtk3SpriteEd\\Gtk3SpriteEd.csproj": {}
   },
   "projects": {
-    "D:\\VcSharp\\Gtk3SpriteEd\\Gtk3SpriteEd.csproj": {
+    "D:\\CSharp\\Gtk3SpriteEd\\Gtk3SpriteEd.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "D:\\VcSharp\\Gtk3SpriteEd\\Gtk3SpriteEd.csproj",
+        "projectUniqueName": "D:\\CSharp\\Gtk3SpriteEd\\Gtk3SpriteEd.csproj",
         "projectName": "Gtk3SpriteEd",
-        "projectPath": "D:\\VcSharp\\Gtk3SpriteEd\\Gtk3SpriteEd.csproj",
+        "projectPath": "D:\\CSharp\\Gtk3SpriteEd\\Gtk3SpriteEd.csproj",
         "packagesPath": "C:\\Users\\raymo\\.nuget\\packages\\",
-        "outputPath": "D:\\VcSharp\\Gtk3SpriteEd\\obj\\",
+        "outputPath": "D:\\CSharp\\Gtk3SpriteEd\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\raymo\\AppData\\Roaming\\NuGet\\NuGet.Config"

@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Gtk3SpriteEd")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+70032e298d7a7fb658ad759e3c2a76b715ab6649")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+2189c98c42a1a431bfdd32125f43a907eed4bd50")]
 [assembly: System.Reflection.AssemblyProductAttribute("Gtk3SpriteEd")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Gtk3SpriteEd")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
